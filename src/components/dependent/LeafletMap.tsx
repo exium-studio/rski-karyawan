@@ -52,7 +52,7 @@ export default function LeafletMap({
   // Tentukan batas maksimum yang dapat digeser
   const maxBounds = L.latLngBounds(
     L.latLng(-90, -180), // Batas bawah kiri (selatan barat)
-    L.latLng(90, 180) // Batas atas kanan (utara timur)
+    L.latLng(90, 180), // Batas atas kanan (utara timur)
   );
 
   // const { colorMode } = useColorMode();

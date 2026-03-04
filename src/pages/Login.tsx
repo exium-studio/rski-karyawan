@@ -20,7 +20,6 @@ import req from "../lib/req";
 
 export default function Login() {
   // SX
-
   const authToken = getAuthToken();
   const user = getUserData();
   const [loading, setLoading] = useState<boolean>(false);

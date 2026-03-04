@@ -160,7 +160,7 @@ export default function AuthMiddleware({
                               {typeof jenisKaryawan === "number" && (
                                 <>
                                   {allowedJenisKaryawan.includes(
-                                    jenisKaryawan
+                                    jenisKaryawan,
                                   ) ? (
                                     children
                                   ) : (
