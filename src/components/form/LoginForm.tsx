@@ -54,10 +54,7 @@ export default function LoginForm() {
             setJenisKaryawan(userData?.unit_kerja?.[0]?.jenis_karyawan);
 
             // setCookie("__auth_token", userData.arrtoken.token);
-            localStorage.setItem(
-              "__auth_token",
-              JSON.stringify(userData.arrtoken.token),
-            );
+            localStorage.setItem("__auth_token", userData.arrtoken.token);
             localStorage.setItem("__user_data", JSON.stringify(userData));
 
             autoNavigate(
