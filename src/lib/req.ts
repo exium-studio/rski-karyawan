@@ -16,13 +16,14 @@ req.interceptors.request.use(
   (config) => {
     const token = getAuthToken();
     if (token) {
+      console.debug(token);
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
   (error) => {
     return Promise.reject(error);
-  }
+  },
 );
 
 req.interceptors.response.use(
@@ -37,16 +38,16 @@ req.interceptors.response.use(
           window.location.href = "/maintenance";
           break;
         case 401:
-          localStorage.removeItem("__auth_token");
-          localStorage.removeItem("__user_data");
-          window.location.href = "/";
+          // localStorage.removeItem("__auth_token");
+          // localStorage.removeItem("__user_data");
+          // window.location.href = "/";
           break;
         default:
           return Promise.reject(error);
       }
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export default req;

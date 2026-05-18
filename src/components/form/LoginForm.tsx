@@ -56,14 +56,14 @@ export default function LoginForm() {
             // setCookie("__auth_token", userData.arrtoken.token);
             localStorage.setItem(
               "__auth_token",
-              JSON.stringify(userData.arrtoken.token)
+              JSON.stringify(userData.arrtoken.token),
             );
             localStorage.setItem("__user_data", JSON.stringify(userData));
 
             autoNavigate(
               userData.arrtoken.token,
               userData.data_completion_step,
-              userData.status_aktif
+              userData.status_aktif,
             );
 
             toast({
