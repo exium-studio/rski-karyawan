@@ -11,7 +11,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       args:
-        REACT_APP_API_BASE_URL: ${SIKA_URL_KARYAWAN:-https://${SIKA_HOST:?isi SIKA_URL_KARYAWAN atau SIKA_HOST}:${SIKA_PORT_KARYAWAN:-3443}}
+        REACT_APP_API_BASE_URL: ${SIKA_URL_API_MOBILE:-https://backendhrismobile.exium.web.id}
+        REACT_APP_BASE_URL: ${SIKA_URL_API_MOBILE:-https://backendhrismobile.exium.web.id}
         REACT_APP_VERSION: staging
         REACT_APP_FIREBASE_API_KEY: ${SIKA_FIREBASE_API_KEY:-}
         REACT_APP_FIREBASE_PROJECT_ID: ${SIKA_FIREBASE_PROJECT_ID:-}

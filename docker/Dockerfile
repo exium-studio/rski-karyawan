@@ -6,6 +6,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 # Nilai ditanam saat build. .env repo sengaja tidak ikut karena bisa menunjuk production.
 ARG REACT_APP_API_BASE_URL
+ARG REACT_APP_BASE_URL
 ARG REACT_APP_VERSION
 ARG REACT_APP_FIREBASE_API_KEY
 ARG REACT_APP_FIREBASE_PROJECT_ID
