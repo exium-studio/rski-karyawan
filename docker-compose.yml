@@ -21,17 +21,9 @@ services:
         REACT_APP_FIREBASE_VAPID_KEY: ${SIKA_FIREBASE_VAPID_KEY:-}
     image: sika-staging-karyawan
     restart: unless-stopped
-    environment:
-      SIKA_HOST: ${SIKA_HOST:-localhost}
     ports:
-      - "${SIKA_PORT_KARYAWAN:-3443}:443"
-    volumes:
-      # Menyimpan sertifikat agar tidak berganti setiap container dibuat ulang
-      - caddy:/data
+      - "3101:80"
     networks: [sika-staging]
-
-volumes:
-  caddy:
 
 networks:
   sika-staging:
