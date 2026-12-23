@@ -1,47 +1,90 @@
-// This is the "Offline page" service worker
+// Service worker SIKA: halaman offline dan push notification.
+// File ini tidak diproses Babel, jadi tulis dengan sintaks yang didukung HP lama.
+// Jangan menyimpan index.html di cache: isinya menunjuk nama file JS yang berubah
+// setiap rilis, sehingga versi usang akan menampilkan layar putih.
 
-importScripts('https://storage.googleapis.com/workbox-cdn/releases/5.1.2/workbox-sw.js');
+var CACHE = "sika-offline-v1";
+var CACHE_LAMA = ["pwabuilder-page"];
+var HALAMAN_OFFLINE = "/offline.html";
 
-const CACHE = "pwabuilder-page";
-
-// TODO: replace the following with the correct offline fallback page i.e.: const offlineFallbackPage = "offline.html";
-const offlineFallbackPage = "ToDo-replace-this-name.html";
-
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
-    self.skipWaiting();
-  }
-});
-
-self.addEventListener('install', async (event) => {
+self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.add(offlineFallbackPage))
+    caches
+      .open(CACHE)
+      .then(function (cache) {
+        return cache.add(new Request(HALAMAN_OFFLINE, { cache: "reload" }));
+      })
+      .then(function () {
+        return self.skipWaiting();
+      })
   );
 });
 
-if (workbox.navigationPreload.isSupported()) {
-  workbox.navigationPreload.enable();
-}
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const preloadResp = await event.preloadResponse;
-
-        if (preloadResp) {
-          return preloadResp;
+self.addEventListener("activate", function (event) {
+  event.waitUntil(
+    Promise.all(
+      CACHE_LAMA.map(function (nama) {
+        return caches.delete(nama);
+      })
+    )
+      .then(function () {
+        // Diaktifkan oleh service worker versi lama
+        if (self.registration.navigationPreload) {
+          return self.registration.navigationPreload.disable();
         }
+      })
+      .then(function () {
+        return self.clients.claim();
+      })
+  );
+});
 
-        const networkResp = await fetch(event.request);
-        return networkResp;
-      } catch (error) {
+self.addEventListener("fetch", function (event) {
+  if (event.request.mode !== "navigate") return;
+  event.respondWith(
+    fetch(event.request).catch(function () {
+      return caches.match(HALAMAN_OFFLINE);
+    })
+  );
+});
 
-        const cache = await caches.open(CACHE);
-        const cachedResp = await cache.match(offlineFallbackPage);
-        return cachedResp;
-      }
-    })());
+self.addEventListener("push", function (event) {
+  var pesan = {};
+  try {
+    pesan = event.data ? event.data.json() : {};
+  } catch (e) {
+    pesan = {};
   }
+  var notifikasi = pesan.notification || {};
+  var data = pesan.data || {};
+  var tujuan = data.tipe === "pengumuman" ? "/beranda" : "/inbox";
+
+  event.waitUntil(
+    self.registration.showNotification(notifikasi.title || "SIKA", {
+      body: notifikasi.body || "",
+      icon: "/logo192.png",
+      data: { url: tujuan },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  var url = new URL(
+    (event.notification.data && event.notification.data.url) || "/",
+    self.location.origin
+  ).href;
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then(function (jendela) {
+        if (jendela.length > 0) {
+          return jendela[0].focus().then(function (w) {
+            return w.navigate ? w.navigate(url) : w;
+          });
+        }
+        return self.clients.openWindow(url);
+      })
+  );
 });

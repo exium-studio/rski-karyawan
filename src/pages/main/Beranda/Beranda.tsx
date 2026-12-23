@@ -5,6 +5,7 @@ import {
   RiSunFoggyLine,
   RiSunLine,
 } from "@remixicon/react";
+import AktifkanNotifikasi from "../../../components/independent/AktifkanNotifikasi";
 import AktivitasAndaBeranda from "../../../components/independent/AktivitasAndaBeranda";
 import AttendanceBeranda from "../../../components/independent/AttendanceBeranda";
 import BerandaMenus from "../../../components/independent/BerandaMenus";
@@ -123,6 +124,8 @@ export default function Beranda() {
           <BerandaMenus />
 
           <CContainer overflowY={"auto"} flex={1} gap={5}>
+            <AktifkanNotifikasi />
+
             <PengumumanBeranda />
 
             <AktivitasAndaBeranda />

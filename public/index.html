@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" translate="no">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
@@ -11,27 +11,91 @@
     <meta name="description" content="RSKI app untuk karyawan" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
 
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.maptiler.com/maptiler-sdk-js/v2.0.3/maptiler-sdk.umd.js"></script>
-    <link
-      href="https://cdn.maptiler.com/maptiler-sdk-js/v2.0.3/maptiler-sdk.css"
-      rel="stylesheet"
-    />
-    <script src="https://cdn.maptiler.com/leaflet-maptilersdk/v2.0.0/leaflet-maptilersdk.js"></script>
+    <!-- Google Translate mengubah DOM milik React dan bisa membuat layar putih -->
+    <meta name="google" content="notranslate" />
 
     <!--
       manifest.json provides metadata used when your web app is installed on a
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
     -->
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <!--
+      Penanganan sebelum React jalan: file JS gagal dimuat (jaringan atau index.html usang)
+      dan HP yang terlalu lama. Tulis dengan ES5 karena tidak diproses Babel.
+    -->
     <script>
-      if (typeof navigator.serviceWorker !== 'undefined') {
-        navigator.serviceWorker.register('sw.js')
-      }
+      (function () {
+        var KUNCI = "__muat_ulang";
+        var dilaporkan = false;
+
+        function belumJalan() {
+          return !!document.getElementById("boot");
+        }
+
+        function lapor(pesan) {
+          var api = "%REACT_APP_API_BASE_URL%";
+          if (dilaporkan || api.indexOf("http") !== 0) return;
+          dilaporkan = true;
+          var xhr = new XMLHttpRequest();
+          xhr.open("POST", api.replace(/\/$/, "") + "/api/client-log");
+          xhr.setRequestHeader("Content-Type", "application/json");
+          xhr.setRequestHeader("Accept", "application/json");
+          xhr.send(
+            JSON.stringify({
+              message: ("Gagal memulai aplikasi: " + pesan).slice(0, 1000),
+              url: window.location.pathname,
+            })
+          );
+        }
+
+        function tampilkan(pesan) {
+          if (!belumJalan()) return;
+          document.getElementById("boot-pesan").innerHTML = pesan;
+          document.getElementById("boot-tombol").style.display = "inline-block";
+        }
+
+        // Ambil index.html terbaru, bukan dari cache browser
+        window.__muatUlang = function () {
+          var xhr = new XMLHttpRequest();
+          xhr.open("GET", window.location.pathname);
+          xhr.setRequestHeader("Cache-Control", "no-cache");
+          xhr.onloadend = function () {
+            window.location.reload();
+          };
+          xhr.send();
+        };
+
+        window.addEventListener(
+          "error",
+          function (event) {
+            if (!belumJalan()) return;
+            var el = event.target;
+            if (el && el.tagName === "SCRIPT") {
+              var pernah = true;
+              try {
+                pernah = !!sessionStorage.getItem(KUNCI);
+                sessionStorage.setItem(KUNCI, "1");
+              } catch (e) {}
+              if (!pernah) {
+                window.__muatUlang();
+                return;
+              }
+              lapor("file tidak termuat " + el.src);
+              tampilkan("Aplikasi gagal dimuat. Periksa jaringan Anda.");
+            } else if (event.message) {
+              lapor(event.message);
+              tampilkan(
+                "Aplikasi tidak bisa dibuka. Perbarui browser (Chrome atau Safari) di HP Anda, atau hubungi SIM RS."
+              );
+            }
+          },
+          true
+        );
+
+        setTimeout(function () {
+          tampilkan("Jaringan lambat, aplikasi masih dimuat.");
+        }, 20000);
+      })();
     </script>
     <!--
       Notice the use of %PUBLIC_URL% in the tags above.
@@ -45,8 +109,37 @@
     <title>RSKI Karyawan</title>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <noscript>Aktifkan JavaScript di browser untuk membuka SIKA.</noscript>
+    <!-- Isi #root diganti begitu React jalan -->
+    <div id="root">
+      <div
+        id="boot"
+        style="
+          padding: 35vh 24px 0;
+          text-align: center;
+          font-family: sans-serif;
+          color: #666;
+        "
+      >
+        <p id="boot-pesan">Memuat SIKA...</p>
+        <button
+          id="boot-tombol"
+          onclick="window.__muatUlang()"
+          style="
+            display: none;
+            margin-top: 16px;
+            padding: 12px 24px;
+            border: 0;
+            border-radius: 8px;
+            background: #16b3ac;
+            color: #fff;
+            font-size: 16px;
+          "
+        >
+          Muat ulang
+        </button>
+      </div>
+    </div>
     <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.

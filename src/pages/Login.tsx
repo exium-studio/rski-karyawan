@@ -16,6 +16,7 @@ import Container from "../components/independent/wrapper/Container";
 import useRenderTrigger from "../global/useRenderTrigger";
 import getAuthToken from "../lib/getAuthToken";
 import getUserData from "../lib/getUserData";
+import { lupakanTokenPush, tokenPush } from "../lib/push";
 import req from "../lib/req";
 
 export default function Login() {
@@ -30,9 +31,10 @@ export default function Login() {
     setLoading(true);
 
     req
-      .post(`/api/logout`)
+      .post(`/api/logout`, { device_token: tokenPush() })
       .then((r) => {
         if (r.status === 200) {
+          lupakanTokenPush();
           toast({
             status: "success",
             title: r.data.message,

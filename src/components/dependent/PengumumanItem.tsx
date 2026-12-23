@@ -1,13 +1,16 @@
 import {
+  Badge,
   Button,
   HStack,
   StackProps,
   Text,
   useDisclosure,
 } from "@chakra-ui/react";
+import { useEffect, useState } from "react";
 import { useLightDarkColor } from "../../constant/colors";
 import backOnClose from "../../lib/backOnClose";
 import formatDate from "../../lib/formatDate";
+import req from "../../lib/req";
 import timeSince from "../../lib/timeSince";
 import CContainer from "../independent/wrapper/CContainer";
 import CustomDrawer from "../independent/wrapper/CustomDrawer";
@@ -24,7 +27,19 @@ export default function PengumumanItem({ data, ...props }: Props) {
   // SX
   const lightDarkColor = useLightDarkColor();
 
-  // console.log(new Date(data.created_at));
+  const [dibaca, setDibaca] = useState<boolean>(!!data.is_read);
+  useEffect(() => {
+    setDibaca(!!data.is_read);
+  }, [data.is_read]);
+
+  useEffect(() => {
+    if (isOpen && !dibaca) {
+      setDibaca(true);
+      req.post(`/api/pengumuman/${data.id}/baca`).catch((e) => {
+        console.log(e);
+      });
+    }
+  }, [isOpen, dibaca, data.id]);
 
   return (
     <>
@@ -38,9 +53,16 @@ export default function PengumumanItem({ data, ...props }: Props) {
         onClick={onOpen}
         {...props}
       >
-        <Text fontSize={16} fontWeight={550}>
-          {data.judul}
-        </Text>
+        <HStack align={"start"} justify={"space-between"}>
+          <Text fontSize={16} fontWeight={dibaca ? 450 : 600}>
+            {data.judul}
+          </Text>
+          {!dibaca && (
+            <Badge colorScheme="red" borderRadius={"full"} flexShrink={0}>
+              Baru
+            </Badge>
+          )}
+        </HStack>
         {/* <Text noOfLines={props.noOfLines || 2}>{data.konten}</Text> */}
         <HStack mt={"auto"} pt={2} justify={"space-between"}>
           <Text fontSize={12} opacity={0.4}>

@@ -60,6 +60,7 @@ export default function ConfirmMyLocation({
   useEffect(() => {
     if (isOpen) {
       setLoading(true);
+      setOutsideRadius(false);
 
       req
         .get(`/api/get-office-location`)
@@ -158,9 +159,15 @@ export default function ConfirmMyLocation({
                 </VStack>
               )}
 
-              {!loading && officeLocation && !myLocation && (
-                <VStack justify={"center"} p={6} flex={1}>
-                  <Text mb={4}>Error, silahkan kembali dan coba lagi</Text>
+              {!loading && (!officeLocation || !myLocation || !attendanceData) && (
+                <VStack justify={"center"} p={6} flex={1} minH={"100vh"}>
+                  <Text mb={4} textAlign={"center"}>
+                    {!officeLocation
+                      ? "Lokasi kantor gagal dimuat. Periksa jaringan Anda, lalu coba lagi."
+                      : !myLocation
+                      ? "Lokasi HP tidak didapat. Aktifkan GPS dan izinkan akses lokasi pada browser, lalu coba lagi."
+                      : "Tidak ada jadwal yang bisa dipresensi saat ini."}
+                  </Text>
                   <Button
                     className="btn-solid clicky"
                     w={"50%"}
@@ -173,7 +180,11 @@ export default function ConfirmMyLocation({
                 </VStack>
               )}
 
-              {!loading && myLocation && attendanceData && address && (
+              {!loading &&
+                officeLocation &&
+                myLocation &&
+                attendanceData &&
+                address && (
                 <>
                   <LeafletMap
                     center={{

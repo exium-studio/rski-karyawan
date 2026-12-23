@@ -1,27 +1,34 @@
+import "core-js/stable";
 import { ColorModeScript } from "@chakra-ui/react";
 import * as React from "react";
 import * as ReactDOM from "react-dom/client";
 import { App } from "./App";
+import ErrorBoundary from "./components/independent/wrapper/ErrorBoundary";
 import reportWebVitals from "./reportWebVitals";
-import * as serviceWorker from "./serviceWorker";
 
 const container = document.getElementById("root");
 if (!container) throw new Error("Failed to find the root element");
 const root = ReactDOM.createRoot(container);
 
 root.render(
-  // <React.StrictMode>
-  <>
+  <ErrorBoundary>
     <ColorModeScript />
     <App />
-  </>
-  // </React.StrictMode>,
+  </ErrorBoundary>
 );
 
-// If you want your app to work offline and load faster, you can change
-// unregister() to register() below. Note this comes with some pitfalls.
-// Learn more about service workers: https://cra.link/PWA
-serviceWorker.register();
+// Bundle berhasil dimuat, jadi muat ulang otomatis di index.html boleh dipakai lagi
+try {
+  sessionStorage.removeItem("__muat_ulang");
+} catch {}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register(`${process.env.PUBLIC_URL}/sw.js`)
+      .catch((e) => console.error("Service worker gagal didaftarkan", e));
+  });
+}
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))

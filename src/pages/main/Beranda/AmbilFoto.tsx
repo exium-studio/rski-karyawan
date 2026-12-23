@@ -132,6 +132,14 @@ const PhotoConfirmation = ({
       })
       .catch((e) => {
         console.log(e);
+        setLoading(false);
+        toast({
+          status: "error",
+          title:
+            "Lokasi HP tidak didapat. Aktifkan GPS dan izinkan akses lokasi, lalu coba lagi.",
+          position: "top",
+          isClosable: true,
+        });
       });
   }
 
@@ -196,6 +204,7 @@ const PhotoConfirmation = ({
                 colorScheme="ap"
                 className="btn-ap clicky"
                 isLoading={loading}
+                isDisabled={!imageSrc}
                 onClick={attendance}
               >
                 Konfirmasi
@@ -222,6 +231,7 @@ export default function AmbilFoto({ attendanceData, ...props }: Props) {
     stopCamera();
   });
 
+  const toast = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isFrontCamera, setIsFrontCamera] = useState<boolean>(true);
   const [isDisabled, setIsDisabled] = useState<boolean>(true);
@@ -237,13 +247,27 @@ export default function AmbilFoto({ attendanceData, ...props }: Props) {
 
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
       if (videoRef.current) {
+        // Kamera yang masih menyala harus dimatikan dulu, bila tidak akan terkunci
+        (videoRef.current.srcObject as MediaStream | null)
+          ?.getTracks()
+          .forEach((track) => track.stop());
         videoRef.current.srcObject = stream;
         setIsDisabled(false);
+      } else {
+        // Halaman sudah ditutup sebelum kamera siap
+        stream.getTracks().forEach((track) => track.stop());
       }
     } catch (error) {
       console.error("Error starting camera:", error);
+      toast({
+        status: "error",
+        title:
+          "Kamera tidak bisa dibuka. Izinkan akses kamera pada pengaturan browser.",
+        position: "top",
+        isClosable: true,
+      });
     }
-  }, [isFrontCamera]);
+  }, [isFrontCamera, toast]);
 
   const stopCamera = () => {
     let videoElement: HTMLVideoElement | undefined;
@@ -265,11 +289,14 @@ export default function AmbilFoto({ attendanceData, ...props }: Props) {
   };
 
   const switchCamera = () => {
+    // Kamera dinyalakan ulang oleh useEffect setelah arah kamera berganti
     setIsFrontCamera((prev) => !prev);
-    startCamera();
   };
 
   const takePhoto = () => {
+    // Foto sebelumnya tidak boleh ikut terkirim bila foto baru gagal
+    setData(undefined);
+    setDataUrl(undefined);
     const canvas = document.createElement("canvas");
     const video = videoRef.current;
 

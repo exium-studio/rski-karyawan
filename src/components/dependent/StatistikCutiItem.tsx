@@ -32,7 +32,8 @@ export default function StatistikCutiItem({
   // SX
   const lightDarkColor = useLightDarkColor();
 
-  const isUnlimited = data?.tipecuti?.is_unlimited === "1";
+  // MySQL bisa mengirim "1", 1, atau true
+  const isUnlimited = !!Number(data?.tipecuti?.is_unlimited);
 
   return (
     <>
@@ -59,22 +60,11 @@ export default function StatistikCutiItem({
 
         <HStack align={"end"} gap={1}>
           <Text fontSize={24} lineHeight={1} fontWeight={600} mt={"auto"}>
-            {data.kuota}
+            {isUnlimited ? data.used_kuota : data.sisa_kuota}
           </Text>
-          {/* {data.kuota && !isUnlimited ? (
-            <>
-              <Text lineHeight={1.4} opacity={0.4} fontSize={12}>
-                /
-              </Text>
-              <Text lineHeight={1.4} opacity={0.4} fontSize={12}>
-                {`${data.kuota} hari`}
-              </Text>
-            </>
-          ) : (
-            <Text lineHeight={1.4} opacity={0.4} fontSize={12}>
-              kali
-            </Text>
-          )} */}
+          <Text lineHeight={1.4} opacity={0.4} fontSize={12}>
+            {isUnlimited ? "hari terpakai" : `sisa dari ${data.kuota} hari`}
+          </Text>
         </HStack>
       </CContainer>
 
@@ -132,20 +122,11 @@ export default function StatistikCutiItem({
                 {data.used_kuota}
               </Text>
 
-              {data.kuota && !isUnlimited ? (
-                <>
-                  <Text fontSize={16} opacity={0.4}>
-                    /
-                  </Text>
-                  <Text fontSize={16} opacity={0.4}>
-                    {`${data.kuota} hari`}
-                  </Text>
-                </>
-              ) : (
-                <Text fontSize={16} opacity={0.4}>
-                  kali
-                </Text>
-              )}
+              <Text fontSize={16} opacity={0.4}>
+                {isUnlimited
+                  ? "hari terpakai"
+                  : `dari ${data.kuota} hari terpakai, sisa ${data.sisa_kuota} hari`}
+              </Text>
             </HStack>
 
             {/* <Text ml={"auto"} fontWeight={500}>

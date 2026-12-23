@@ -16,7 +16,6 @@ req.interceptors.request.use(
   (config) => {
     const token = getAuthToken();
     if (token) {
-      console.debug(token);
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;

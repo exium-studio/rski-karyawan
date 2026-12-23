@@ -1,10 +1,11 @@
-import { Icon, useToast, VStack } from "@chakra-ui/react";
+import { Button, Icon, Text, useToast, VStack } from "@chakra-ui/react";
 import { RiShieldUserFill } from "@remixicon/react";
 import { ReactNode, useEffect, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import useAuth from "../../../global/useAuth";
 import useMedicAlert from "../../../hooks/useMedicAlert";
 import getAuthToken from "../../../lib/getAuthToken";
+import logout from "../../../lib/logout";
 import req from "../../../lib/req";
 import SIPSTRAlert from "../../dependent/SIPSTRAlert";
 import ComponentSpinner from "../ComponentSpinner";
@@ -35,12 +36,15 @@ export default function AuthMiddleware({
   } = useAuth();
 
   const [loading, setLoading] = useState<boolean>(true);
+  const [gagal, setGagal] = useState<boolean>(false);
+  const [percobaan, setPercobaan] = useState<number>(0);
   const toast = useToast();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (authToken && typeof dcs !== "number") {
       setLoading(true);
+      setGagal(false);
       req
         .get("/api/getuserinfo")
         .then((r) => {
@@ -59,9 +63,9 @@ export default function AuthMiddleware({
 
             // Handle alert sip str
             const masaBerlakuStr =
-              r.data.data.user.data_karyawan.masa_berlaku_str;
+              r.data.data.user.data_karyawan?.masa_berlaku_str;
             const masaBerlakuSip =
-              r.data.data.user.data_karyawan.masa_berlaku_sip;
+              r.data.data.user.data_karyawan?.masa_berlaku_sip;
 
             if (masaBerlakuStr || masaBerlakuSip) {
               onOpen();
@@ -74,6 +78,13 @@ export default function AuthMiddleware({
         })
         .catch((e) => {
           console.log(e);
+          if (e?.response?.status === 401) {
+            // Sesi habis: tanpa ini karyawan terjebak di halaman kosong
+            logout();
+            navigate("/login");
+          } else {
+            setGagal(true);
+          }
           toast({
             status: "error",
             title:
@@ -100,6 +111,7 @@ export default function AuthMiddleware({
     setJenisKaryawan,
     onOpen,
     setData,
+    percobaan,
   ]);
 
   const location = useLocation();
@@ -135,7 +147,22 @@ export default function AuthMiddleware({
             <>
               {!authToken && <Navigate to={"/"} />}
 
-              {authToken && (
+              {authToken && gagal && (
+                <VStack minH={"100vh"} justify={"center"} p={6} gap={4}>
+                  <Text textAlign={"center"}>
+                    Data akun gagal dimuat. Periksa jaringan Anda.
+                  </Text>
+                  <Button
+                    colorScheme="ap"
+                    className="btn-ap clicky"
+                    onClick={() => setPercobaan((ps) => ps + 1)}
+                  >
+                    Coba lagi
+                  </Button>
+                </VStack>
+              )}
+
+              {authToken && !gagal && (
                 <>
                   {ldp && (
                     <>
@@ -157,6 +184,23 @@ export default function AuthMiddleware({
                         <>
                           {allowedJenisKaryawan && (
                             <>
+                              {typeof jenisKaryawan !== "number" && (
+                                <VStack
+                                  minH={"100vh"}
+                                  justify={"center"}
+                                  p={6}
+                                  gap={4}
+                                >
+                                  <Text textAlign={"center"}>
+                                    Unit kerja Anda belum diatur. Silahkan
+                                    hubungi SIM RS.
+                                  </Text>
+                                  <Button as={Link} to={"/beranda"}>
+                                    Kembali ke Beranda
+                                  </Button>
+                                </VStack>
+                              )}
+
                               {typeof jenisKaryawan === "number" && (
                                 <>
                                   {allowedJenisKaryawan.includes(

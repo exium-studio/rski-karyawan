@@ -18,12 +18,15 @@
     "@types/react-dom": "^18.3.0",
     "axios": "^1.7.2",
     "chart.js": "^4.4.3",
+    "core-js": "^3.37.1",
     "date-fns": "^3.6.0",
     "dompurify": "^3.1.7",
+    "firebase": "^10.14.1",
     "formik": "^2.4.6",
     "framer-motion": "^6.5.1",
     "html-react-parser": "^5.2.10",
     "isomorphic-dompurify": "^2.33.0",
+    "jsqr": "^1.4.0",
     "leaflet": "^1.9.4",
     "path-browserify": "^1.0.1",
     "pdfjs-dist": "^2.16.105",
@@ -54,9 +57,11 @@
   },
   "browserslist": {
     "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
+      "chrome >= 64",
+      "edge >= 79",
+      "firefox >= 68",
+      "safari >= 12",
+      "ios_saf >= 12"
     ],
     "development": [
       "last 1 chrome version",

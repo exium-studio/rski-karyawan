@@ -12,6 +12,7 @@ import backOnClose from "../../lib/backOnClose";
 import BackOnCloseButton from "./BackOnCloseButton";
 import CustomDrawer from "./wrapper/CustomDrawer";
 import logout from "../../lib/logout";
+import { lupakanTokenPush, tokenPush } from "../../lib/push";
 import req from "../../lib/req";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -29,9 +30,10 @@ export default function LogoutProfil() {
     setLoading(true);
 
     req
-      .post(`/api/logout`)
+      .post(`/api/logout`, { device_token: tokenPush() })
       .then((r) => {
         if (r.status === 200) {
+          lupakanTokenPush();
           toast({
             status: "success",
             title: r?.data?.message,

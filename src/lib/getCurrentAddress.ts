@@ -4,7 +4,12 @@ async function getCurrentAddress(
 ): Promise<string> {
   try {
     const url = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&accept-language=id`;
-    const response = await fetch(url);
+    // Alamat hanya keterangan. Layanan peta yang lambat tidak boleh menahan presensi.
+    const batas = new AbortController();
+    const timer = setTimeout(() => batas.abort(), 5000);
+    const response = await fetch(url, { signal: batas.signal }).finally(() =>
+      clearTimeout(timer)
+    );
     const data = await response.json();
     // console.log(data);
 

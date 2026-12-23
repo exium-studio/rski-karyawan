@@ -11,6 +11,7 @@ import CContainer from "../../../components/independent/wrapper/CContainer";
 import { useContentBgColor, useLightDarkColor } from "../../../constant/colors";
 import useDataState from "../../../hooks/useDataState";
 import useScrollToTop from "../../../hooks/useScrollToTop";
+import ScanPresensiDiklat from "../../../components/independent/ScanPresensiDiklat";
 import AjukanDiklatEksternal from "../../../components/independent/AjukanDiklatEksternal";
 
 export default function EventDiklat() {
@@ -72,6 +73,8 @@ export default function EventDiklat() {
       </Box>
 
       <CContainer p={5} pb={8} gap={3} bg={contentBgColor} flex={1}>
+        <ScanPresensiDiklat />
+
         {error && (
           <>
             {notFound && <NoData label="Tidak ada data Diklat" />}

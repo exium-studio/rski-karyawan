@@ -1,4 +1,4 @@
-import { Button, Icon, VStack } from "@chakra-ui/react";
+import { Button, Icon, useToast, VStack } from "@chakra-ui/react";
 import { RiArrowDownLine, RiArrowUpLine } from "@remixicon/react";
 import { useRef, useState } from "react";
 import { useErrorAlphaColor } from "../../constant/colors";
@@ -14,6 +14,7 @@ export default function AttendanceButton({ data, ...props }: Props) {
   // SX
   const errorAlphaColor = useErrorAlphaColor();
 
+  const toast = useToast();
   const attendanceButtonRef = useRef<HTMLDivElement>(null);
   const [confirmLocation, setConfrimLocation] = useState<boolean>(false);
 
@@ -51,6 +52,15 @@ export default function AttendanceButton({ data, ...props }: Props) {
         className="clicky"
         transition={"200ms"}
         onClick={() => {
+          if (!data) {
+            toast({
+              status: "info",
+              title: "Tidak ada jadwal yang bisa dipresensi saat ini",
+              position: "top",
+              isClosable: true,
+            });
+            return;
+          }
           ripple(attendanceButtonRef);
           setTimeout(() => {
             setConfrimLocation(true);
